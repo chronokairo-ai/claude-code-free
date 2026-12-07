@@ -1,103 +1,114 @@
-# Claude Code Free MCP
+# @chronokairo/claude-code-free-mcp
 
-Projeto MCP unificado na raiz, reunindo tudo em um único servidor (`server.js`):
+[![npm version](https://img.shields.io/npm/v/@chronokairo-labs/claude-code-free-mcp?color=blue)](https://www.npmjs.com/package/@chronokairo-labs/claude-code-free-mcp)
+[![Node.js](https://img.shields.io/badge/node-%3E%3D18-green)](https://nodejs.org/)
+[![MCP](https://img.shields.io/badge/protocol-MCP-blue)](https://modelcontextprotocol.io/)
+[![License: UNLICENSED](https://img.shields.io/badge/license-UNLICENSED-red)](LICENSE)
 
-* **@chronokairo/claude-code-free-mcp** — servidor MCP com agent coding completo: ler, editar, criar, deletar, renomear arquivos, executar comandos e operações git em qualquer projeto selecionado pelo usuário.
-* **@chronokairo/claude-code-free-mcpb** — mesma coisa empacotada como extensão `.mcpb` (usa o mesmo `server.js`).
+Servidor MCP de agent coding unificado que permite ao Claude Desktop ler, editar, criar, deletar e renomear arquivos, executar comandos e realizar operações git em **qualquer projeto selecionado pelo usuário**. Funciona como servidor MCP tradicional e como extensão `.mcpb`, ambos usando o mesmo `server.js`.
 
----
+## 📋 Índice
 
-## Como o agent funciona
+- [Sobre o projeto](#sobre-o-projeto)
+- [Funcionalidades](#funcionalidades)
+- [Instalação](#instalação)
+  - [Servidor MCP tradicional](#servidor-mcp-tradicional)
+  - [Extensão `.mcpb`](#extensão-mcpb)
+- [Configuração do Claude Desktop](#configuração-do-claude-desktop)
+- [Uso](#uso)
+- [Ferramentas disponíveis](#ferramentas-disponíveis)
+- [Segurança](#segurança)
+- [Estrutura do projeto](#estrutura-do-projeto)
+- [Desenvolvimento](#desenvolvimento)
+- [Troubleshooting](#troubleshooting)
+- [Licença](#licença)
 
-O servidor expõe ferramentas MCP que o Claude Desktop chama por linguagem natural (via `@chronokairo/claude-code-free-mcp`).
+## Sobre o projeto
 
-### 1. Selecionar o projeto do usuário (`set_workspace`)
+O **@chronokairo/claude-code-free-mcp** é um servidor MCP (Model Context Protocol) projetado para transformar o Claude Desktop em um agente de programação completo. Em vez de ficar limitado a um único repositório, o usuário seleciona qualquer pasta do sistema como workspace e o Claude pode:
 
-Antes de mexer em qualquer arquivo, defina o workspace do usuário:
+- Ler, escrever, criar, deletar e renomear arquivos
+- Buscar arquivos por nome ou conteúdo
+- Executar comandos (build, test, lint, git, etc.)
+- Realizar operações git (status, commit, push, pull, branch, etc.)
+- Obter a estrutura do projeto
 
-```
-@chronokairo/claude-code-free-mcp Defina o workspace como "C:\Users\seu-usuario\Documents\GitHub\meu-projeto"
-```
+Dois modos de instalação:
 
-Todas as operações de arquivo e git passam a operar dentro deste diretório, protegidas contra path traversal (não sai da pasta selecionada).
+| Modo | Como roda | Requisitos |
+|------|-----------|------------|
+| **Servidor MCP tradicional** | Processo do sistema via `claude_desktop_config.json` | Node.js no PATH |
+| **Extensão `.mcpb`** | Node interno do Claude Desktop | Nenhum (instala via Settings → Extensions) |
 
-### 2. Ferramentas de arquivo
-
-| Ferramenta | O que faz |
-|-----------|-----------|
-| `set_workspace` | Seleciona o projeto do usuário (caminho da pasta) |
-| `get_workspace` | Retorna o workspace atualmente selecionado |
-| `read_file` | Lê conteúdo de um arquivo |
-| `write_file` | Cria ou sobrescreve um arquivo |
-| `create_file` | Cria um novo arquivo (falha se já existir) |
-| `delete_file` | Deleta um arquivo ou diretório |
-| `rename_file` | Renomeia ou move um arquivo/diretório |
-| `replace_in_file` | Substitui todas as ocorrências de um texto em um arquivo |
-| `list_files` | Lista pastas e arquivos |
-| `search_files` | Busca por nome ou conteúdo |
-
----
-
-## Extensão .mcpb (opcional)
-
-Você também pode empacotar o servidor como extensão `.mcpb` para instalar via **Settings → Extensions → Install Extension** no Claude Desktop. Roda no Node interno do Claude (não precisa instalar Node no Windows).
-
-```bash
-npm install
-npm run validate   # valida o manifest.json
-npm run pack       # gera claude-code-free.mcpb
-```
-
-A extensão usa o mesmo `server.js`, então tem as mesmas ferramentas de agent coding.
-
----
-
-## SaaS Distribuidora MCP Server
-
-Um Model Context Protocol (MCP) server que permite ao Claude Desktop acessar e programar no seu repositório da SaaS Distribuidora.
+Ambos usam o mesmo `server.js`, então expõem exatamente as mesmas ferramentas.
 
 ## Funcionalidades
 
-- **read_file**: Ler conteúdo de arquivos
-- **write_file**: Criar/editar arquivos
-- **list_files**: Listar arquivos e diretórios
-- **execute_command**: Executar comandos (pnpm, git, etc)
-- **get_project_structure**: Informações do projeto
-- **get_git_status**: Status do repositório git
-- **search_files**: Buscar arquivos por nome ou conteúdo
+### Seleção de workspace
+- `set_workspace` — define a pasta do projeto do usuário
+- `get_workspace` — retorna o workspace atualmente selecionado
+
+### Operações de arquivo
+- `read_file` — lê conteúdo de um arquivo
+- `write_file` — cria ou sobrescreve um arquivo
+- `create_file` — cria um novo arquivo (falha se já existir)
+- `delete_file` — deleta um arquivo ou diretório
+- `rename_file` — renomeia ou move um arquivo/diretório
+- `replace_in_file` — substitui todas as ocorrências de um texto
+- `list_files` — lista pastas e arquivos
+- `search_files` — busca por nome ou conteúdo
+
+### Comandos e projeto
+- `execute_command` — executa comandos permitidos (node, npm, pnpm, git)
+- `get_project_structure` — retorna a estrutura do projeto
+- `get_workspace` — retorna o caminho do workspace
+
+### Git
+- `get_git_status` — status do repositório
+- `git_commit` — faz commit
+- `git_push` — push para remote
+- `git_pull` — pull do remote
+- `git_branch` — lista/cria branches
+- `git_checkout` — muda de branch
+- `git_log` — histórico de commits
+- `git_stash` — gerencia stash
 
 ## Instalação
 
-### 1. Instalar dependências do MCP
+### Servidor MCP tradicional
 
-```bash
-npm install
-# ou
-pnpm install
-```
+1. Instale as dependências:
+   ```bash
+   npm install
+   ```
 
-### 2. Configurar Claude Desktop
+2. Valide o manifesto:
+   ```bash
+   npm run validate
+   ```
 
-Você precisa adicionar este MCP à configuração do Claude Desktop. O arquivo de configuração está em:
+3. Configure o Claude Desktop (veja [Configuração](#configuração-do-claude-desktop)).
 
-**Windows:**
-```
-%APPDATA%\Claude\claude_desktop_config.json
-```
+### Extensão `.mcpb`
 
-**macOS:**
-```
-~/Library/Application Support/Claude/claude_desktop_config.json
-```
+1. Empacote a extensão:
+   ```bash
+   npm run pack
+   ```
 
-**Linux:**
-```
-~/.config/Claude/claude_desktop_config.json
-```
+2. No Claude Desktop, vá em **Settings → Extensions → Install Extension** e selecione o arquivo `claude-code-free.mcpb` gerado.
 
-### 3. Adicionar configuração MCP
+A extensão roda no Node interno do Claude Desktop, não sendo necessário instalar Node no sistema.
 
-Abra o arquivo `claude_desktop_config.json` e adicione:
+## Configuração do Claude Desktop
+
+O arquivo de configuração fica em:
+
+- **Windows:** `%APPDATA%\Claude\claude_desktop_config.json`
+- **macOS:** `~/Library/Application Support/Claude/claude_desktop_config.json`
+- **Linux:** `~/.config/Claude/claude_desktop_config.json`
+
+Adicione o servidor:
 
 ```json
 {
@@ -111,84 +122,117 @@ Abra o arquivo `claude_desktop_config.json` e adicione:
 }
 ```
 
-### 4. Reiniciar Claude Desktop
+Feche e reabra o Claude Desktop após salvar.
 
-Feche e reabra o Claude Desktop. O MCP estará disponível e você poderá usar os comandos com `@chronokairo/claude-code-free-mcp` ou simplesmente mencionando ferramentas do repositório.
+## Uso
 
-## Uso no Claude Desktop
-
-Depois de configurado, você pode usar comandos como:
+Após configurado, use no Claude Desktop mencionando o servidor:
 
 ```
-@chronokairo/claude-code-free-mcp Leia o arquivo packages/gestao-frontend/package.json
+@chronokairo/claude-code-free-mcp Defina o workspace como "C:\Users\seu-usuario\Documents\GitHub\meu-projeto"
+```
 
-@chronokairo/claude-code-free-mcp Liste todos os arquivos TypeScript do projeto
+Em seguida, opere em qualquer arquivo do projeto:
 
-@chronokairo/claude-code-free-mcp Execute "pnpm build" no diretório gestao-frontend
+```
+@chronokairo/claude-code-free-mcp Leia o arquivo src/index.ts
 
-@chronokairo/claude-code-free-mcp Busque todos os arquivos que contêm "usePedidosStore"
+@chronokairo/claude-code-free-mcp Liste todos os arquivos TypeScript
 
-@chronokairo/claude-code-free-mcp Qual é a estrutura do projeto?
+@chronokairo/claude-code-free-mcp Crie um arquivo chamado teste.txt com conteúdo "olá mundo"
+
+@chronokairo/claude-code-free-mcp Substitua "olá" por "bem-vindo" em arquivo.txt
+
+@chronokairo/claude-code-free-mcp Execute "npm test" no diretório atual
 
 @chronokairo/claude-code-free-mcp Qual é o status do git?
+
+@chronokairo/claude-code-free-mcp Busque todos os arquivos que contenham "usePedidosStore"
+```
+
+## Ferramentas disponíveis
+
+| Ferramenta | Descrição |
+|-----------|-----------|
+| `set_workspace` | Seleciona o projeto do usuário (caminho da pasta) |
+| `get_workspace` | Retorna o workspace atualmente selecionado |
+| `read_file` | Lê conteúdo de um arquivo |
+| `write_file` | Cria ou sobrescreve um arquivo |
+| `create_file` | Cria um novo arquivo (falha se já existir) |
+| `delete_file` | Deleta um arquivo ou diretório |
+| `rename_file` | Renomeia ou move um arquivo/diretório |
+| `replace_in_file` | Substitui todas as ocorrências de um texto em um arquivo |
+| `list_files` | Lista pastas e arquivos |
+| `search_files` | Busca por nome ou conteúdo |
+| `execute_command` | Executa comandos permitidos (allowlist) |
+| `get_project_structure` | Retorna a estrutura do projeto |
+| `get_git_status` | Status do repositório git |
+| `git_commit` | Faz commit das alterações |
+| `git_push` | Push para o remote |
+| `git_pull` | Pull do remote |
+| `git_branch` | Lista ou cria branches |
+| `git_checkout` | Muda de branch |
+| `git_log` | Histórico de commits |
+| `git_stash` | Gerencia git stash |
+
+## Segurança
+
+- **Path traversal:** todas as operações de arquivo resolvem caminhos dentro do `workspaceRoot` selecionado. Caminhos com `..` ou absolutos são rejeitados.
+- **Allowlist de comandos:** apenas comandos explicitamente permitidos (node, npm, pnpm, git com argumentos seguros) podem ser executados via `execute_command`.
+- **Git sem interpolação:** operações git usam arrays de argumentos, sem concatenação de strings, evitando injeção de shell.
+
+## Estrutura do projeto
+
+```
+.
+├── server.js                    # Servidor MCP principal (único ponto de entrada)
+├── package.json                 # Dependências e scripts npm
+├── manifest.json                # Manifesto da extensão .mcpb (aponta para server.js)
+├── claude_desktop_config.json   # Exemplo de configuração do Claude Desktop
+├── README.md                    # Este arquivo
+├── COMMANDS.md                  # Referência rápida de todas as ferramentas
+├── EXAMPLES.md                  # Exemplos práticos de uso
+├── STRUCTURE.md                 # Estrutura detalhada do servidor
+├── SETUP.md                     # Guia passo a passo de instalação
+├── setup.ps1                    # Script de setup (PowerShell / Windows)
+├── setup.sh                     # Script de setup (Bash / Linux/macOS)
+├── 0001-endurecimento-seguranca-github-mcp.md  # ADR de segurança
+└── .mcpbignore                  # Arquivos ignorados ao empacotar .mcpb
 ```
 
 ## Desenvolvimento
 
-Para desenvolver o MCP (com hot reload):
-
 ```bash
+# Instalar dependências
+npm install
+
+# Servidor com hot reload
 npm run dev
+
+# Validar manifesto .mcpb
+npm run validate
+
+# Gerar pacote .mcpb
+npm run pack
+
+# Iniciar servidor
+npm start
 ```
-
-## Estrutura do Projeto
-
-```
-.
-├── server.js          # Servidor MCP principal (@chronokairo/claude-code-free-mcp)
-├── package.json       # Dependências
-├── manifest.json      # Manifesto da extensão .mcpb (aponta para server.js)
-├── claude_desktop_config.json  # Exemplo de configuração do Claude Desktop
-├── README.md          # Este arquivo
-├── COMMANDS.md        # Comandos disponíveis
-├── EXAMPLES.md        # Exemplos de uso
-├── STRUCTURE.md       # Estrutura detalhada
-├── SETUP.md           # Instruções de instalação
-├── setup.ps1          # Setup no PowerShell (Windows)
-├── setup.sh           # Setup no Bash (Linux/macOS)
-├── 0001-endurecimento-seguranca-github-mcp.md  # ADR de segurança
-└── .mcpbignore        # Ignorar ao empacotar .mcpb
-```
-
-## Permissões de Segurança
-
-O MCP implementa proteção contra path traversal (`../` etc) para manter o acesso seguro apenas ao repositório.
 
 ## Troubleshooting
 
-### MCP não aparece no Claude Desktop
+| Problema | Solução |
+|----------|---------|
+| MCP não aparece no Claude Desktop | Verifique que o Node.js está no PATH e o caminho em `claude_desktop_config.json` está correto. Reinicie o Claude Desktop. |
+| Servidor desconecta após initialize | Verifique se você está usando a versão mais recente do `server.js` (commit `d4b831c` ou superior). Repackeie o `.mcpb` com `npm run pack`. |
+| Erro de path traversal | Não use `../` ou caminhos absolutos nas operações de arquivo. Use caminhos relativos ao workspace. |
+| Comando não permitido | Apenas comandos da allowlist são aceitos (node, npm, pnpm, git). |
 
-1. Verifique que o Node.js está instalado e acessível no PATH.
-2. Verifique o caminho do arquivo no `claude_desktop_config.json`.
-3. Verifique os logs do Claude Desktop para erros.
-4. Restart completo do Claude Desktop.
+## Licença
 
-### Erro ao executar comandos
-
-Certifique-se de que:
-- Você está no diretório correto do repositório.
-- Os comandos que está tentando são válidos (pnpm, git, etc).
-- As dependências estão instaladas.
-
-## Próximos Passos
-
-Você pode estender o MCP adicionando mais ferramentas:
-- Análise de código
-- Teste de componentes
-- Deploy automatizado
-- CI/CD integration
+UNLICENSED — @chronokairo-labs
 
 ---
 
-Agora o Claude Desktop pode programar no seu repositório! 🚀
+Feito com ❤️ pela Chronokairo Labs
 
