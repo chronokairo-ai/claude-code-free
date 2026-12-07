@@ -8,8 +8,14 @@ No Claude Desktop, comece suas mensagens com `@saas-distribuidora` para acessar 
 
 | Ferramenta | Descrição | Exemplo |
 |-----------|-----------|---------|
+| `set_workspace` | Seleciona o projeto do usuário | "Defina o workspace como C:\Users\João\Documents\GitHub\meu-projeto" |
+| `get_workspace` | Retorna o workspace atual | "Qual é o workspace selecionado?" |
 | `read_file` | Lê conteúdo de um arquivo | "Leia packages/gestao-frontend/package.json" |
-| `write_file` | Cria ou edita um arquivo | "Crie um arquivo em src/test.ts com conteúdo..." |
+| `write_file` | Cria ou sobrescreve um arquivo | "Crie um arquivo em src/test.ts com conteúdo..." |
+| `create_file` | Cria um novo arquivo (falha se existir) | "Crie o arquivo src/utils/helpers.ts" |
+| `delete_file` | Deleta um arquivo ou diretório | "Delete o arquivo temp/teste.txt" |
+| `rename_file` | Renomeia ou move um arquivo/diretório | "Renomeie old.ts para new.ts" |
+| `replace_in_file` | Substitui texto em um arquivo | "Substitua 'foo' por 'bar' em src/index.ts" |
 | `list_files` | Lista arquivos de um diretório | "Liste arquivos em packages/" |
 | `execute_command` | Executa um comando no repositório | "Execute pnpm build" |
 | `get_project_structure` | Mostra estrutura do projeto | "Qual é a estrutura do projeto?" |

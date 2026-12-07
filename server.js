@@ -11,20 +11,42 @@ import { z } from "zod";
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const REPO_ROOT = path.resolve(__dirname, "..");
 
+// Workspace selecionado pelo usuário (default: raiz deste próprio projeto)
+let workspaceRoot = REPO_ROOT;
+
 const server = new McpServer({
   name: "saas-distribuidora",
   version: "1.0.0",
 });
 
-// Helper functions
+// --- Helpers de caminho e segurança ---
 
 /**
- * Resolve um caminho relativo garantindo que o resultado fique dentro de
- * REPO_ROOT (proteção contra path traversal via path.relative).
+ * Define o workspace do usuário. Qualquer tool de arquivo passa a operar
+ * dentro deste diretório (protegido contra path traversal).
  */
-function resolveWithinRepo(filePath) {
-  const fullPath = path.resolve(REPO_ROOT, filePath);
-  const relative = path.relative(REPO_ROOT, fullPath);
+function setWorkspace(newPath) {
+  const resolved = path.resolve(newPath);
+  if (!fs.existsSync(resolved)) {
+    throw new Error("Caminho não existe");
+  }
+  if (!fs.statSync(resolved).isDirectory()) {
+    throw new Error("Caminho não é um diretório");
+  }
+  workspaceRoot = resolved;
+  return workspaceRoot;
+}
+
+function getWorkspace() {
+  return workspaceRoot;
+}
+
+/**
+ * Resolve um caminho relativo garantindo que fique dentro do workspace atual.
+ */
+function resolveWithinProject(filePath) {
+  const fullPath = path.resolve(workspaceRoot, filePath);
+  const relative = path.relative(workspaceRoot, fullPath);
   if (relative.startsWith("..") || path.isAbsolute(relative)) {
     throw new Error("Path traversal not allowed");
   }
@@ -32,7 +54,7 @@ function resolveWithinRepo(filePath) {
 }
 
 /**
- * Valida nomes de branch/ref git: apenas caracteres seguros e sem "..".
+ * Valida nomes de branch/ref git.
  */
 function isSafeRefName(name) {
   return (
@@ -44,14 +66,13 @@ function isSafeRefName(name) {
 }
 
 /**
- * Valida caminhos relativos usados como argumentos git: relativos, sem
- * travessia para fora do repositório e sem prefixo que pareça opção.
+ * Valida caminhos relativos usados como argumentos git.
  */
 function isSafeGitPath(filePath) {
   if (typeof filePath !== "string" || filePath.length === 0) return false;
   if (path.isAbsolute(filePath) || filePath.startsWith("-")) return false;
   try {
-    resolveWithinRepo(filePath);
+    resolveWithinProject(filePath);
     return true;
   } catch {
     return false;
@@ -59,32 +80,101 @@ function isSafeGitPath(filePath) {
 }
 
 /**
- * Executa um comando git SEM shell, com array de argumentos — nenhuma
- * interpolação de strings, nenhuma expansão de metacaracteres.
+ * Executa um comando git SEM shell, com array de argumentos.
  */
 function runGit(args) {
   return execFileSync("git", args, {
-    cwd: REPO_ROOT,
+    cwd: workspaceRoot,
     encoding: "utf-8",
     stdio: ["ignore", "pipe", "pipe"],
   });
 }
 
+// --- Operações de arquivo ---
+
 function readFile(filePath) {
-  const fullPath = resolveWithinRepo(filePath);
+  const fullPath = resolveWithinProject(filePath);
   return fs.readFileSync(fullPath, "utf-8");
 }
 
 function writeFile(filePath, content) {
-  const fullPath = resolveWithinRepo(filePath);
+  const fullPath = resolveWithinProject(filePath);
   const dir = path.dirname(fullPath);
   if (!fs.existsSync(dir)) fs.mkdirSync(dir, { recursive: true });
   fs.writeFileSync(fullPath, content, "utf-8");
   return `File written: ${filePath}`;
 }
 
+function createFile(filePath, content = "") {
+  const fullPath = resolveWithinProject(filePath);
+  if (fs.existsSync(fullPath)) {
+    throw new Error(`File already exists: ${filePath}`);
+  }
+  const dir = path.dirname(fullPath);
+  if (!fs.existsSync(dir)) fs.mkdirSync(dir, { recursive: true });
+  fs.writeFileSync(fullPath, content, "utf-8");
+  return `File created: ${filePath}`;
+}
+
+function deleteFile(filePath) {
+  const fullPath = resolveWithinProject(filePath);
+  if (!fs.existsSync(fullPath)) {
+    throw new Error(`File not found: ${filePath}`);
+  }
+  const stat = fs.statSync(fullPath);
+  if (stat.isDirectory()) {
+    fs.rmSync(fullPath, { recursive: true, force: true });
+    return `Directory removed: ${filePath}`;
+  }
+  fs.unlinkSync(fullPath);
+  return `File deleted: ${filePath}`;
+}
+
+function renameFile(oldPath, newPath) {
+  const oldFull = resolveWithinProject(oldPath);
+  const newFull = resolveWithinProject(newPath);
+  if (!fs.existsSync(oldFull)) {
+    throw new Error(`File not found: ${oldPath}`);
+  }
+  if (fs.existsSync(newFull)) {
+    throw new Error(`Target already exists: ${newPath}`);
+  }
+  const newDir = path.dirname(newFull);
+  if (!fs.existsSync(newDir)) fs.mkdirSync(newDir, { recursive: true });
+  fs.renameSync(oldFull, newFull);
+  return `Renamed ${oldPath} -> ${newPath}`;
+}
+
+function replaceInFile(filePath, search, replace) {
+  const fullPath = resolveWithinProject(filePath);
+  if (!fs.existsSync(fullPath)) {
+    throw new Error(`File not found: ${filePath}`);
+  }
+  const content = fs.readFileSync(fullPath, "utf-8");
+  const occurrences = occurrenceCount(content, search);
+  if (occurrences === 0) {
+    return `No occurrences of "${search}" found in ${filePath}`;
+  }
+  const newContent = content.split(search).join(replace);
+  fs.writeFileSync(fullPath, newContent, "utf-8");
+  return `Replaced ${occurrences} occurrence(s) in ${filePath}`;
+}
+
+function occurrenceCount(content, search) {
+  let count = 0;
+  let pos = 0;
+  while ((pos = content.indexOf(search, pos)) !== -1) {
+    count++;
+    pos += search.length;
+  }
+  return count;
+}
+
 function listFiles(dirPath, recursive = false) {
-  const fullPath = resolveWithinRepo(dirPath);
+  const fullPath = resolveWithinProject(dirPath);
+  if (!fs.existsSync(fullPath)) {
+    throw new Error(`Directory not found: ${dirPath}`);
+  }
 
   const results = [];
   const walk = (dir) => {
@@ -94,7 +184,7 @@ function listFiles(dirPath, recursive = false) {
         continue;
 
       const fullPath = path.join(dir, entry.name);
-      const relative = path.relative(REPO_ROOT, fullPath);
+      const relative = path.relative(workspaceRoot, fullPath);
 
       if (entry.isDirectory()) {
         results.push(`📁 ${relative}/`);
@@ -109,9 +199,8 @@ function listFiles(dirPath, recursive = false) {
   return results.join("\n");
 }
 
-// Allowlist estrita de comandos permitidos. Qualquer comando fora desta
-// lista é rejeitado. Executado via spawnSync com array de argumentos,
-// SEM shell — não há interpretação de metacaracteres.
+// --- Execução de comandos (allowlist estrita, sem shell) ---
+
 const ALLOWED_COMMANDS = [
   { file: "node", args: ["--version"] },
   { file: "npm", args: ["test"] },
@@ -123,7 +212,6 @@ const ALLOWED_COMMANDS = [
   { file: "git", args: ["status"] },
 ];
 
-// No Windows, npm/pnpm são shims .cmd — spawnSync sem shell não os resolve.
 function resolveCommandFile(file) {
   if (process.platform === "win32" && (file === "npm" || file === "pnpm")) {
     return `${file}.cmd`;
@@ -153,7 +241,7 @@ function executeCommand(command) {
   }
 
   const result = spawnSync(resolveCommandFile(file), args, {
-    cwd: REPO_ROOT,
+    cwd: workspaceRoot,
     encoding: "utf-8",
     shell: false,
     timeout: 30000,
@@ -168,6 +256,8 @@ function executeCommand(command) {
   return result.stdout;
 }
 
+// --- Busca ---
+
 function searchFiles(pattern, type) {
   const regex = new RegExp(pattern, "i");
   const results = [];
@@ -180,7 +270,7 @@ function searchFiles(pattern, type) {
           continue;
 
         const fullPath = path.join(dir, entry.name);
-        const relative = path.relative(REPO_ROOT, fullPath);
+        const relative = path.relative(workspaceRoot, fullPath);
 
         if (entry.isDirectory()) {
           search(fullPath);
@@ -196,24 +286,32 @@ function searchFiles(pattern, type) {
     } catch {}
   };
 
-  search(REPO_ROOT);
+  search(workspaceRoot);
   return results.length > 0 ? results.join("\n") : "No matches found";
 }
+
+// --- Estrutura e git ---
 
 function getProjectStructure() {
   try {
     const pkg = JSON.parse(
-      fs.readFileSync(path.join(REPO_ROOT, "package.json"), "utf-8")
+      fs.readFileSync(path.join(workspaceRoot, "package.json"), "utf-8")
     );
+
+    let packages = [];
+    try {
+      packages = fs
+        .readdirSync(path.join(workspaceRoot, "packages"), { withFileTypes: true })
+        .filter((f) => f.isDirectory())
+        .map((f) => f.name);
+    } catch {}
 
     return {
       name: pkg.name,
       version: pkg.version,
-      packages: fs
-        .readdirSync(path.join(REPO_ROOT, "packages"), { withFileTypes: true })
-        .filter((f) => f.isDirectory())
-        .map((f) => f.name),
+      packages,
       scripts: Object.keys(pkg.scripts || {}),
+      workspace: workspaceRoot,
     };
   } catch (error) {
     return `Error: ${error instanceof Error ? error.message : String(error)}`;
@@ -224,7 +322,7 @@ function getGitStatus() {
   try {
     const status = runGit(["status", "--porcelain"]);
     const branch = runGit(["rev-parse", "--abbrev-ref", "HEAD"]).trim();
-    return `Branch: ${branch}\n\nChanges:\n${status || "No changes"}`;
+    return `Branch: ${branch}\nWorkspace: ${workspaceRoot}\n\nChanges:\n${status || "No changes"}`;
   } catch {
     return "Git not available";
   }
@@ -264,7 +362,6 @@ function gitAdd(filePath) {
 
 function gitCommit(message) {
   try {
-    // A mensagem é passada como um único argumento — sem shell, sem escape
     const output = runGit(["commit", "-m", String(message ?? "")]);
     return output;
   } catch (error) {
@@ -333,7 +430,33 @@ function gitStash(action = "list") {
   }
 }
 
-// Register tools
+// --- Registro de tools ---
+
+server.registerTool(
+  "set_workspace",
+  {
+    description: "Seleciona o projeto do usuário. Todas as operações de arquivo e git passam a operar neste diretório.",
+    inputSchema: z.object({
+      projectPath: z.string().describe("Caminho absoluto ou relativo para o projeto do usuário"),
+    }),
+  },
+  async (args) => {
+    const result = setWorkspace(args.projectPath);
+    return { content: [{ type: "text", text: `Workspace definido: ${result}` }] };
+  }
+);
+
+server.registerTool(
+  "get_workspace",
+  {
+    description: "Retorna o workspace atualmente selecionado.",
+    inputSchema: z.object({}),
+  },
+  async () => {
+    return { content: [{ type: "text", text: `Workspace atual: ${getWorkspace()}` }] };
+  }
+);
+
 server.registerTool(
   "read_file",
   {
@@ -351,7 +474,7 @@ server.registerTool(
 server.registerTool(
   "write_file",
   {
-    description: "Write or create a file",
+    description: "Write or create a file (overwrites if exists)",
     inputSchema: z.object({
       path: z.string().describe("Relative path to the file"),
       content: z.string().describe("File content"),
@@ -359,6 +482,66 @@ server.registerTool(
   },
   async (args) => {
     const result = writeFile(args.path, args.content);
+    return { content: [{ type: "text", text: result }] };
+  }
+);
+
+server.registerTool(
+  "create_file",
+  {
+    description: "Create a new file (fails if already exists)",
+    inputSchema: z.object({
+      path: z.string().describe("Relative path to the file"),
+      content: z.string().optional().describe("File content (default empty)"),
+    }),
+  },
+  async (args) => {
+    const result = createFile(args.path, args.content ?? "");
+    return { content: [{ type: "text", text: result }] };
+  }
+);
+
+server.registerTool(
+  "delete_file",
+  {
+    description: "Delete a file or directory",
+    inputSchema: z.object({
+      path: z.string().describe("Relative path to the file or directory"),
+    }),
+  },
+  async (args) => {
+    const result = deleteFile(args.path);
+    return { content: [{ type: "text", text: result }] };
+  }
+);
+
+server.registerTool(
+  "rename_file",
+  {
+    description: "Rename or move a file/directory",
+    inputSchema: z.object({
+      oldPath: z.string().describe("Current relative path"),
+      newPath: z.string().describe("New relative path"),
+    }),
+  },
+  async (args) => {
+    const result = renameFile(args.oldPath, args.newPath);
+    return { content: [{ type: "text", text: result }] };
+  }
+);
+
+server.registerTool(
+  "replace_in_file",
+  {
+    description: "Replace all occurrences of a string in a file",
+    inputSchema: z.object({
+      path: z.string().describe("Relative path to the file"),
+      search: z.string().describe("Text to search for"),
+      replace: z.string().describe("Text to replace with"),
+    }),
+  },
+  async (args) => {
+    const result = replaceInFile(args.path, args.search, args.replace);
     return { content: [{ type: "text", text: result }] };
   }
 );
@@ -382,7 +565,7 @@ server.registerTool(
   "execute_command",
   {
     description:
-      "Execute a command from a strict allowlist (node --version, npm test, npm run build, npm run lint, pnpm test, pnpm run build, pnpm run lint, git status). Any other command is rejected.",
+      "Execute a command from a strict allowlist (node --version, npm test/build/lint, pnpm test/build/lint, git status). Any other command is rejected.",
     inputSchema: z.object({
       command: z.string().describe("Command to execute (must match the allowlist)"),
     }),
@@ -552,11 +735,12 @@ server.registerTool(
   }
 );
 
-// Start server
+// --- Start server ---
+
 async function main() {
   const transport = new StdioServerTransport();
   await server.connect(transport);
-  console.error("SaaS Distribuidora MCP server running");
+  console.error(`MCP server running (workspace: ${workspaceRoot})`);
 }
 
 main().catch(console.error);

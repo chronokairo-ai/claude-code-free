@@ -7,6 +7,37 @@ Projeto MCP unificado na raiz, reunindo:
 
 ---
 
+## Como o agent funciona
+
+O servidor expõe ferramentas MCP que o Claude Desktop chama por linguagem natural (via `@saas-distribuidora`).
+
+### 1. Selecionar o projeto do usuário (`set_workspace`)
+
+Antes de mexer em qualquer arquivo, defina o workspace do usuário:
+
+```
+@saas-distribuidora Defina o workspace como "C:\Users\seu-usuario\Documents\GitHub\meu-projeto"
+```
+
+Todas as operações de arquivo e git passam a operar dentro deste diretório, protegidas contra path traversal (não sai da pasta selecionada).
+
+### 2. Ferramentas de arquivo
+
+| Ferramenta | O que faz |
+|-----------|-----------|
+| `set_workspace` | Seleciona o projeto do usuário (caminho da pasta) |
+| `get_workspace` | Retorna o workspace atualmente selecionado |
+| `read_file` | Lê conteúdo de um arquivo |
+| `write_file` | Cria ou sobrescreve um arquivo |
+| `create_file` | Cria um novo arquivo (falha se já existir) |
+| `delete_file` | Deleta um arquivo ou diretório |
+| `rename_file` | Renomeia ou move um arquivo/diretório |
+| `replace_in_file` | Substitui todas as ocorrências de um texto em um arquivo |
+| `list_files` | Lista pastas e arquivos |
+| `search_files` | Busca por nome ou conteúdo |
+
+---
+
 ## claude-mcp-github (extensão .mcpb)
 
 Extensão do **Claude Desktop** (`.mcpb`) que dá ao Claude tool calling para ler e editar os projetos em `C:\Users\luann\Documents\GitHub`, e nada fora dessa pasta.
