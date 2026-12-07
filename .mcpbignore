@@ -1,3 +1,4 @@
 .git/
 *.mcpb
+node_modules/
 README.md
