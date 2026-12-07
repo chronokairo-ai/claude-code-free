@@ -1,0 +1,13 @@
+{
+  "name": "claude-mcp-github",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Extensão (.mcpb) do Claude Desktop para ler e editar os projetos em Documents\\GitHub, rodando no Node interno do Claude.",
+  "scripts": {
+    "pack": "npx -y @anthropic-ai/mcpb@2.1.2 pack . github-projetos.mcpb",
+    "validate": "npx -y @anthropic-ai/mcpb@2.1.2 validate manifest.json"
+  },
+  "dependencies": {
+    "@modelcontextprotocol/server-filesystem": "2026.8.31"
+  }
+}
