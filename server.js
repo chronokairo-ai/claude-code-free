@@ -9,7 +9,7 @@ import { fileURLToPath } from "url";
 import { z } from "zod";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
-const REPO_ROOT = path.resolve(__dirname, "..");
+const REPO_ROOT = __dirname;
 
 // Workspace selecionado pelo usuário (default: raiz deste próprio projeto)
 let workspaceRoot = REPO_ROOT;
@@ -43,6 +43,8 @@ function getWorkspace() {
 
 /**
  * Resolve um caminho relativo garantindo que fique dentro do workspace atual.
+ * Resolve symlinks do ancestral existente mais profundo para que links
+ * dentro do workspace não consigam apontar para fora dele.
  */
 function resolveWithinProject(filePath) {
   const fullPath = path.resolve(workspaceRoot, filePath);
@@ -50,7 +52,42 @@ function resolveWithinProject(filePath) {
   if (relative.startsWith("..") || path.isAbsolute(relative)) {
     throw new Error("Path traversal not allowed");
   }
-  return fullPath;
+
+  // Caminha até o ancestral existente mais profundo, resolvendo symlinks
+  // nesse ponto; o restante (ainda inexistente) não pode conter links.
+  let existing = fullPath;
+  const tail = [];
+  for (let guard = 0; guard < 256; guard++) {
+    try {
+      fs.statSync(existing);
+      break;
+    } catch {
+      const parent = path.dirname(existing);
+      if (parent === existing) break;
+      tail.unshift(path.basename(existing));
+      existing = parent;
+    }
+  }
+
+  let realExisting;
+  try {
+    realExisting = fs.realpathSync(existing);
+  } catch {
+    realExisting = existing;
+  }
+  let realRoot;
+  try {
+    realRoot = fs.realpathSync(workspaceRoot);
+  } catch {
+    realRoot = workspaceRoot;
+  }
+
+  const realPath = path.join(realExisting, ...tail);
+  const realRelative = path.relative(realRoot, realPath);
+  if (realRelative.startsWith("..") || path.isAbsolute(realRelative)) {
+    throw new Error("Path traversal not allowed");
+  }
+  return realPath;
 }
 
 /**
@@ -182,6 +219,8 @@ function listFiles(dirPath, recursive = false) {
     for (const entry of entries) {
       if (entry.name.startsWith(".") || ["node_modules", "dist", "build"].includes(entry.name))
         continue;
+      // Não atravessa symlinks: evita fuga do workspace e loops.
+      if (entry.isSymbolicLink()) continue;
 
       const fullPath = path.join(dir, entry.name);
       const relative = path.relative(workspaceRoot, fullPath);
@@ -259,7 +298,17 @@ function executeCommand(command) {
 // --- Busca ---
 
 function searchFiles(pattern, type) {
-  const regex = new RegExp(pattern, "i");
+  // Endurecimento: limita tamanho do padrão e rejeita regex inválida,
+  // mitigando ReDoS e erros não tratados vindos do modelo/LLM.
+  const patternStr = String(pattern ?? "");
+  if (patternStr.length === 0) return "No matches found";
+  if (patternStr.length > 256) return "Search pattern too long (max 256 chars)";
+  let regex;
+  try {
+    regex = new RegExp(patternStr, "i");
+  } catch (error) {
+    return `Invalid search pattern: ${error instanceof Error ? error.message : String(error)}`;
+  }
   const results = [];
 
   const search = (dir) => {
@@ -268,6 +317,8 @@ function searchFiles(pattern, type) {
       for (const entry of entries) {
         if (entry.name.startsWith(".") || ["node_modules", "dist"].includes(entry.name))
           continue;
+        // Não atravessa symlinks: evita leitura fora do workspace e loops.
+        if (entry.isSymbolicLink()) continue;
 
         const fullPath = path.join(dir, entry.name);
         const relative = path.relative(workspaceRoot, fullPath);
@@ -764,8 +815,22 @@ async function main() {
   });
 }
 
-main().catch(err => {
-  console.error("Fatal error:", err);
-  process.exit(1);
-});
+// Auto-start é desativado quando a variável está definida (usado pelos testes).
+if (!process.env.CLAUDE_CODE_FREE_MCP_NO_AUTOSTART) {
+  main().catch(err => {
+    console.error("Fatal error:", err);
+    process.exit(1);
+  });
+}
+
+// Internals exportados para testes de segurança (não fazem parte da API MCP).
+export const __testHelpers = {
+  setWorkspace,
+  getWorkspace,
+  resolveWithinProject,
+  readFile,
+  writeFile,
+  searchFiles,
+  listFiles,
+};
 

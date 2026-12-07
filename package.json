@@ -8,12 +8,12 @@
   "scripts": {
     "start": "node server.js",
     "dev": "node --watch server.js",
+    "test": "node --test test/",
     "pack": "npx -y @anthropic-ai/mcpb@2.1.2 pack . claude-code-free.mcpb",
     "validate": "npx -y @anthropic-ai/mcpb@2.1.2 validate manifest.json"
   },
   "dependencies": {
-    "@modelcontextprotocol/sdk": "^1.0.0",
-    "@modelcontextprotocol/server-filesystem": "2026.8.31"
+    "@modelcontextprotocol/sdk": "^1.0.0"
   },
   "license": "MIT",
   "engines": {
