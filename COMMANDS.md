@@ -21,6 +21,14 @@ No Claude Desktop, comece suas mensagens com `@chronokairo/claude-code-free-mcp`
 | `get_project_structure` | Mostra estrutura do projeto | "Qual é a estrutura do projeto?" |
 | `get_git_status` | Mostra status do git | "Qual é o status do git?" |
 | `search_files` | Busca em nomes ou conteúdo | "Busque 'usePedidosStore' em todos os arquivos" |
+| Todas as tools git | status, log, diff, add, commit, push, pull, branch, stash | "Faça commit e push das mudanças" |
+
+## Como usar
+
+1. Configure o `claude_desktop_config.json` apontando para o `server.js` deste repositório
+2. No Claude Desktop, comece suas mensagens com `@chronokairo/claude-code-free-mcp`
+3. Primeiro defina o workspace: `@chronokairo/claude-code-free-mcp Defina o workspace como CAMINHO_DO_SEU_PROJETO`
+4. Depois use qualquer ferramenta acima
 
 ---
 

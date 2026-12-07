@@ -14,23 +14,12 @@
   },
   "server": {
     "type": "node",
-    "entry_point": "node_modules/@modelcontextprotocol/server-filesystem/dist/index.js",
+    "entry_point": "server.js",
     "mcp_config": {
       "command": "node",
       "args": [
-        "${__dirname}/node_modules/@modelcontextprotocol/server-filesystem/dist/index.js",
-        "${user_config.allowed_directories}"
+        "${__dirname}/server.js"
       ]
-    }
-  },
-  "user_config": {
-    "allowed_directories": {
-      "type": "directory",
-      "title": "Pastas permitidas",
-      "description": "Pastas que o Claude pode ler e editar.",
-      "multiple": true,
-      "required": true,
-      "default": ["${HOME}/Documents/GitHub"]
     }
   },
   "compatibility": {

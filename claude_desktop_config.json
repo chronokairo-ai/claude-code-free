@@ -3,7 +3,7 @@
     "@chronokairo/claude-code-free-mcp": {
       "command": "node",
       "args": [
-        "C:\\Users\\Jordan\\Documents\\GitHub\\saas_distribuidora\\mcp\\server.js"
+        "<CAMINHO_ABSOLUTO_PARA_ESTE_REPO>/server.js"
       ],
       "disabled": false,
       "alwaysAllow": []

@@ -1,9 +1,9 @@
-# Kairos + Commerce MCP
+# Claude Code Free MCP
 
-Projeto MCP unificado na raiz, reunindo:
+Projeto MCP unificado na raiz, reunindo tudo em um único servidor (`server.js`):
 
-* **claude-mcp-github** — extensão `.mcpb` do Claude Desktop para ler e editar projetos (do kairos-ai-suite).
-* **claude-code-free-mcp** — servidor MCP que permite ao Claude Desktop acessar e programar no repositório da SaaS Distribuidora (do commerce-suite).
+* **@chronokairo/claude-code-free-mcp** — servidor MCP com agent coding completo: ler, editar, criar, deletar, renomear arquivos, executar comandos e operações git em qualquer projeto selecionado pelo usuário.
+* **@chronokairo/claude-code-free-mcpb** — mesma coisa empacotada como extensão `.mcpb` (usa o mesmo `server.js`).
 
 ---
 
@@ -38,39 +38,17 @@ Todas as operações de arquivo e git passam a operar dentro deste diretório, p
 
 ---
 
-## claude-mcp-github (extensão .mcpb)
+## Extensão .mcpb (opcional)
 
-Extensão do **Claude Desktop** (`.mcpb`) que dá ao Claude tool calling para ler e editar os projetos em `C:\Users\luann\Documents\GitHub`, e nada fora dessa pasta.
-
-Empacota o servidor oficial [`@modelcontextprotocol/server-filesystem`](https://www.npmjs.com/package/@modelcontextprotocol/server-filesystem) e roda no **Node interno do Claude Desktop**: não precisa instalar Node no Windows nem usar o WSL.
-
-> Por que extensão e não `mcpServers` no `claude_desktop_config.json`? O Claude Desktop só usa o Node interno para extensões instaladas. Servidores declarados no JSON são executados como processo do sistema e exigem `node` no PATH do Windows.
-
-## Instalação
-
-1. Baixe `github-projetos.mcpb` na [última release](https://github.com/lu4nn3ry/claude-mcp-github/releases/latest).
-2. Dê dois cliques no arquivo, ou no Claude Desktop vá em **Settings → Extensions → Advanced settings → Install Extension…** e escolha o `.mcpb`.
-3. Confirme a pasta em **Pastas permitidas** (padrão: `Documents\GitHub`) e ative a extensão.
-
-O servidor `GitHub Projetos` aparece no ícone de ferramentas da caixa de mensagem.
-
-## Ferramentas
-
-`read_text_file`, `read_media_file`, `read_multiple_files`, `write_file`, `edit_file`, `create_directory`, `list_directory`, `list_directory_with_sizes`, `directory_tree`, `move_file`, `search_files`, `get_file_info`, `list_allowed_directories`.
-
-Só arquivos: não executa comandos, git nem build.
-
-## Uso
-
-Peça pelo nome do projeto, por exemplo: *"edite o `finance-pro`"*.
-
-## Gerar o pacote
+Você também pode empacotar o servidor como extensão `.mcpb` para instalar via **Settings → Extensions → Install Extension** no Claude Desktop. Roda no Node interno do Claude (não precisa instalar Node no Windows).
 
 ```bash
 npm install
-npm run validate
-npm run pack   # gera github-projetos.mcpb
+npm run validate   # valida o manifest.json
+npm run pack       # gera claude-code-free.mcpb
 ```
+
+A extensão usa o mesmo `server.js`, então tem as mesmas ferramentas de agent coding.
 
 ---
 
@@ -126,20 +104,7 @@ Abra o arquivo `claude_desktop_config.json` e adicione:
   "mcpServers": {
     "@chronokairo/claude-code-free-mcp": {
       "command": "node",
-      "args": ["C:\\Users\\Jordan\\Documents\\GitHub\\saas_distribuidora\\mcp\\server.js"],
-      "disabled": false
-    }
-  }
-}
-```
-
-**Para macOS/Linux, ajuste o caminho:**
-```json
-{
-  "mcpServers": {
-    "@chronokairo/claude-code-free-mcp": {
-      "command": "node",
-      "args": ["/path/to/saas_distribuidora/mcp/server.js"],
+      "args": ["<CAMINHO_ABSOLUTO_PARA_ESTE_REPO>/server.js"],
       "disabled": false
     }
   }
@@ -182,7 +147,7 @@ npm run dev
 .
 ├── server.js          # Servidor MCP principal (@chronokairo/claude-code-free-mcp)
 ├── package.json       # Dependências
-├── manifest.json      # Manifesto da extensão .mcpb (github-mcp)
+├── manifest.json      # Manifesto da extensão .mcpb (aponta para server.js)
 ├── claude_desktop_config.json  # Exemplo de configuração do Claude Desktop
 ├── README.md          # Este arquivo
 ├── COMMANDS.md        # Comandos disponíveis
