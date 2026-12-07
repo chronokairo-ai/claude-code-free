@@ -2,19 +2,33 @@
 
 ## Como usar
 
-No Claude Desktop, comece suas mensagens com `@saas-distribuidora` para acessar as ferramentas do repositório.
+No Claude Desktop, comece suas mensagens com `@chronokairo/claude-code-free-mcp` para acessar as ferramentas do repositório.
 
 ## ⚙️ Ferramentas Disponíveis
 
 | Ferramenta | Descrição | Exemplo |
 |-----------|-----------|---------|
+| `set_workspace` | Seleciona o projeto do usuário | "Defina o workspace como C:\Users\João\Documents\GitHub\meu-projeto" |
+| `get_workspace` | Retorna o workspace atual | "Qual é o workspace selecionado?" |
 | `read_file` | Lê conteúdo de um arquivo | "Leia packages/gestao-frontend/package.json" |
-| `write_file` | Cria ou edita um arquivo | "Crie um arquivo em src/test.ts com conteúdo..." |
+| `write_file` | Cria ou sobrescreve um arquivo | "Crie um arquivo em src/test.ts com conteúdo..." |
+| `create_file` | Cria um novo arquivo (falha se existir) | "Crie o arquivo src/utils/helpers.ts" |
+| `delete_file` | Deleta um arquivo ou diretório | "Delete o arquivo temp/teste.txt" |
+| `rename_file` | Renomeia ou move um arquivo/diretório | "Renomeie old.ts para new.ts" |
+| `replace_in_file` | Substitui texto em um arquivo | "Substitua 'foo' por 'bar' em src/index.ts" |
 | `list_files` | Lista arquivos de um diretório | "Liste arquivos em packages/" |
 | `execute_command` | Executa um comando no repositório | "Execute pnpm build" |
 | `get_project_structure` | Mostra estrutura do projeto | "Qual é a estrutura do projeto?" |
 | `get_git_status` | Mostra status do git | "Qual é o status do git?" |
 | `search_files` | Busca em nomes ou conteúdo | "Busque 'usePedidosStore' em todos os arquivos" |
+| Todas as tools git | status, log, diff, add, commit, push, pull, branch, stash | "Faça commit e push das mudanças" |
+
+## Como usar
+
+1. Configure o `claude_desktop_config.json` apontando para o `server.js` deste repositório
+2. No Claude Desktop, comece suas mensagens com `@chronokairo/claude-code-free-mcp`
+3. Primeiro defina o workspace: `@chronokairo/claude-code-free-mcp Defina o workspace como CAMINHO_DO_SEU_PROJETO`
+4. Depois use qualquer ferramenta acima
 
 ---
 
@@ -23,42 +37,42 @@ No Claude Desktop, comece suas mensagens com `@saas-distribuidora` para acessar 
 ### Exploração do Projeto
 
 ```
-@saas-distribuidora Qual é a estrutura do projeto?
-@saas-distribuidora Liste todos os arquivos TypeScript
-@saas-distribuidora Qual é o status do git?
+@chronokairo/claude-code-free-mcp Qual é a estrutura do projeto?
+@chronokairo/claude-code-free-mcp Liste todos os arquivos TypeScript
+@chronokairo/claude-code-free-mcp Qual é o status do git?
 ```
 
 ### Leitura de Código
 
 ```
-@saas-distribuidora Leia o arquivo App.tsx
-@saas-distribuidora Mostre o conteúdo de packages/gestao/package.json
-@saas-distribuidora Busque todas as importações de "usePedidosStore"
+@chronokairo/claude-code-free-mcp Leia o arquivo App.tsx
+@chronokairo/claude-code-free-mcp Mostre o conteúdo de packages/gestao/package.json
+@chronokairo/claude-code-free-mcp Busque todas as importações de "usePedidosStore"
 ```
 
 ### Escrita e Criação
 
 ```
-@saas-distribuidora Crie um arquivo em src/utils/helpers.ts com:
+@chronokairo/claude-code-free-mcp Crie um arquivo em src/utils/helpers.ts com:
 export function helper() { ... }
 
-@saas-distribuidora Edite o arquivo package.json e mude a versão para 2.0.0
+@chronokairo/claude-code-free-mcp Edite o arquivo package.json e mude a versão para 2.0.0
 ```
 
 ### Execução de Comandos
 
 ```
-@saas-distribuidora Execute pnpm build em gestao-frontend
-@saas-distribuidora Execute git log --oneline -5
-@saas-distribuidora Execute pnpm list para ver dependências
+@chronokairo/claude-code-free-mcp Execute pnpm build em gestao-frontend
+@chronokairo/claude-code-free-mcp Execute git log --oneline -5
+@chronokairo/claude-code-free-mcp Execute pnpm list para ver dependências
 ```
 
 ### Busca Avançada
 
 ```
-@saas-distribuidora Encontre todos os arquivos .tsx
-@saas-distribuidora Busque por "TODO" em todo o código
-@saas-distribuidora Liste todos os arquivos que contêm "fetch"
+@chronokairo/claude-code-free-mcp Encontre todos os arquivos .tsx
+@chronokairo/claude-code-free-mcp Busque por "TODO" em todo o código
+@chronokairo/claude-code-free-mcp Liste todos os arquivos que contêm "fetch"
 ```
 
 ---
@@ -87,7 +101,7 @@ C:\Users\Jordan\Documents\...  (não use caminhos absolutos)
 ### 1. Usar múltiplas ações em uma mensagem
 
 ```
-@saas-distribuidora
+@chronokairo/claude-code-free-mcp
 1. Leia o arquivo ListaPedidos.tsx
 2. Analise o código
 3. Sugira 3 melhorias de performance
@@ -98,21 +112,21 @@ C:\Users\Jordan\Documents\...  (não use caminhos absolutos)
 
 ```
 ❌ Ruim:
-@saas-distribuidora Corrija o erro
+@chronokairo/claude-code-free-mcp Corrija o erro
 
 ✅ Bom:
-@saas-distribuidora Execute pnpm build e mostre-me o erro. 
+@chronokairo/claude-code-free-mcp Execute pnpm build e mostre-me o erro. 
 Depois analise o arquivo que tem o erro e sugira correção.
 ```
 
 ### 3. Iterar sobre resultados
 
 ```
-@saas-distribuidora Qual é o tamanho do bundle de produção?
+@chronokairo/claude-code-free-mcp Qual é o tamanho do bundle de produção?
 
 [Claude mostra o resultado]
 
-@saas-distribuidora Como posso reduzir esse tamanho?
+@chronokairo/claude-code-free-mcp Como posso reduzir esse tamanho?
 
 [Claude sugere melhorias]
 ```
@@ -124,7 +138,7 @@ Depois analise o arquivo que tem o erro e sugira correção.
 ### Criar novo componente
 
 ```
-@saas-distribuidora Crie um novo componente React em 
+@chronokairo/claude-code-free-mcp Crie um novo componente React em 
 packages/gestao-frontend/src/components/NewComponent.tsx que:
 - Importe React e hooks necessários
 - Exporte um componente funcional
@@ -134,7 +148,7 @@ packages/gestao-frontend/src/components/NewComponent.tsx que:
 ### Refatorar código
 
 ```
-@saas-distribuidora 
+@chronokairo/claude-code-free-mcp 
 1. Leia o arquivo src/pages/CriarPedido.tsx
 2. Identifique funções que podem ser extraídas
 3. Refatore o código separando lógica em custom hooks
@@ -144,14 +158,14 @@ packages/gestao-frontend/src/components/NewComponent.tsx que:
 ### Debug de erro de compilação
 
 ```
-@saas-distribuidora Execute pnpm build em gestao-frontend.
+@chronokairo/claude-code-free-mcp Execute pnpm build em gestao-frontend.
 Se houver erro, mostre-me qual arquivo tem o problema.
 ```
 
 ### Atualizar dependências
 
 ```
-@saas-distribuidora
+@chronokairo/claude-code-free-mcp
 Leia o package.json de gestao-frontend.
 Quais pacotes estão desatualizados?
 Como atualizá-los com segurança?
@@ -163,22 +177,22 @@ Como atualizá-los com segurança?
 
 ### Development
 ```
-@saas-distribuidora Execute pnpm dev no diretório gestao-frontend
+@chronokairo/claude-code-free-mcp Execute pnpm dev no diretório gestao-frontend
 ```
 
 ### Testing
 ```
-@saas-distribuidora Execute pnpm test no projeto
+@chronokairo/claude-code-free-mcp Execute pnpm test no projeto
 ```
 
 ### Build
 ```
-@saas-distribuidora Execute pnpm build em gestao-frontend e mostre o resultado
+@chronokairo/claude-code-free-mcp Execute pnpm build em gestao-frontend e mostre o resultado
 ```
 
 ### Git Workflow
 ```
-@saas-distribuidora Qual é o status atual do repositório?
+@chronokairo/claude-code-free-mcp Qual é o status atual do repositório?
 ```
 
 ---
@@ -204,3 +218,4 @@ Como atualizá-los com segurança?
 ---
 
 **Dica:** Use linguagem natural! O Claude entende contexto e português completo! 🗣️
+

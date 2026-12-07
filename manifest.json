@@ -1,0 +1,33 @@
+{
+  "manifest_version": "0.3",
+  "name": "@chronokairo/claude-code-free-mcpb",
+  "display_name": "Claude Code Free MCPB",
+  "version": "1.0.0",
+  "description": "Servidor MCP de agent coding unificado para ler, editar, criar, deletar e renomear arquivos em qualquer projeto selecionado pelo usuário. Funciona como servidor MCP tradicional e como extensão .mcpb, ambos usando o mesmo server.js.",
+  "author": {
+    "name": "Chronokairo Labs",
+    "url": "https://github.com/chronokairo-labs"
+  },
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/chronokairo-labs/claude-code-free"
+  },
+  "server": {
+    "type": "node",
+    "entry_point": "server.js",
+    "mcp_config": {
+      "command": "node",
+      "args": [
+        "${__dirname}/server.js"
+      ]
+    }
+  },
+  "compatibility": {
+    "platforms": ["win32"],
+    "runtimes": {
+      "node": ">=18.0.0"
+    }
+  },
+  "license": "MIT"
+}
+

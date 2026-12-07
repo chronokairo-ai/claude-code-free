@@ -23,3 +23,4 @@ Pin da versão exata em ambas as invocações: `npx -y @anthropic-ai/mcpb@2.1.2`
 - **Positivas**: o código executado no build passa a ser imutável e auditável; uma release nova (legítima ou comprometida) do `@anthropic-ai/mcpb` não entra automaticamente no fluxo de empacotamento; `npx -y` deixa de ser um vetor de execução de código não versionado.
 - **Negativas/compensações**: atualizar a ferramenta exige bump deliberado da versão nos dois scripts (e verificação manual da nova release).
 - **Validações**: `JSON.parse` do `package.json` (OK); a invocação pinada foi executada de verdade — `npx -y @anthropic-ai/mcpb@2.1.2 validate manifest.json` retornou "Manifest schema validation passes!".
+

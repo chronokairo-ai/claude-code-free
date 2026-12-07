@@ -57,7 +57,7 @@ if (Test-Path $claudeConfigFile) {
 # Criar configuração MCP
 $mcpConfig = @{
     mcpServers = @{
-        "saas-distribuidora" = @{
+        "@chronokairo/claude-code-free-mcp" = @{
             command = "node"
             args = @($serverPath)
             disabled = $false
@@ -74,7 +74,7 @@ if (Test-Path $claudeConfigFile) {
         $existingConfig | Add-Member -NotePropertyName "mcpServers" -NotePropertyValue @{}
     }
     
-    $existingConfig.mcpServers."saas-distribuidora" = $mcpConfig.mcpServers."saas-distribuidora"
+    $existingConfig.mcpServers."@chronokairo/claude-code-free-mcp" = $mcpConfig.mcpServers."@chronokairo/claude-code-free-mcp"
     
     $existingConfig | ConvertTo-Json -Depth 10 | Set-Content $claudeConfigFile -Encoding UTF8
 } else {
@@ -89,10 +89,11 @@ Write-Host "`n✅ Configuração concluída!" -ForegroundColor Green
 Write-Host "`n📋 Próximos passos:" -ForegroundColor Cyan
 Write-Host "  1. Feche completamente o Claude Desktop" -ForegroundColor Gray
 Write-Host "  2. Reabra o Claude Desktop" -ForegroundColor Gray
-Write-Host "  3. O MCP 'saas-distribuidora' deve estar disponível" -ForegroundColor Gray
+Write-Host "  3. O MCP '@chronokairo/claude-code-free-mcp' deve estar disponível" -ForegroundColor Gray
 
 Write-Host "`n💡 Você pode testar no Claude com:" -ForegroundColor Cyan
-Write-Host "  @saas-distribuidora Liste os arquivos do projeto" -ForegroundColor Gray
-Write-Host "  @saas-distribuidora Qual é a estrutura do projeto?" -ForegroundColor Gray
+Write-Host "  @chronokairo/claude-code-free-mcp Liste os arquivos do projeto" -ForegroundColor Gray
+Write-Host "  @chronokairo/claude-code-free-mcp Qual é a estrutura do projeto?" -ForegroundColor Gray
 
 Write-Host "`n📚 Para mais informações, leia mcp/README.md" -ForegroundColor Cyan
+

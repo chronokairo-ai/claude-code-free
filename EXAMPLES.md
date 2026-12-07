@@ -5,47 +5,47 @@
 ### 1. **Listar arquivos do projeto**
 
 ```
-@saas-distribuidora Liste todos os arquivos do projeto
+@chronokairo/claude-code-free-mcp Liste todos os arquivos do projeto
 ```
 
 ### 2. **Ler um arquivo específico**
 
 ```
-@saas-distribuidora Leia o arquivo packages/gestao-frontend/src/App.tsx
+@chronokairo/claude-code-free-mcp Leia o arquivo packages/gestao-frontend/src/App.tsx
 ```
 
 ### 3. **Buscar código específico**
 
 ```
-@saas-distribuidora Busque todos os arquivos que contêm "usePedidosStore"
+@chronokairo/claude-code-free-mcp Busque todos os arquivos que contêm "usePedidosStore"
 ```
 
 ### 4. **Ver estrutura do projeto**
 
 ```
-@saas-distribuidora Qual é a estrutura do projeto?
+@chronokairo/claude-code-free-mcp Qual é a estrutura do projeto?
 ```
 
 ### 5. **Ver status do Git**
 
 ```
-@saas-distribuidora Qual é o status do git?
+@chronokairo/claude-code-free-mcp Qual é o status do git?
 ```
 
 ### 6. **Executar comandos**
 
 ```
-@saas-distribuidora Execute "pnpm build" no projeto
+@chronokairo/claude-code-free-mcp Execute "pnpm build" no projeto
 
-@saas-distribuidora Execute "git log --oneline -5" para ver últimos commits
+@chronokairo/claude-code-free-mcp Execute "git log --oneline -5" para ver últimos commits
 
-@saas-distribuidora Execute "pnpm list" para ver dependências
+@chronokairo/claude-code-free-mcp Execute "pnpm list" para ver dependências
 ```
 
 ### 7. **Criar novo arquivo**
 
 ```
-@saas-distribuidora Crie um arquivo em "packages/gestao-frontend/src/utils/test.ts" com conteúdo:
+@chronokairo/claude-code-free-mcp Crie um arquivo em "packages/gestao-frontend/src/utils/test.ts" com conteúdo:
 export function test() {
   console.log("Hello World")
 }
@@ -54,21 +54,21 @@ export function test() {
 ### 8. **Editar arquivo existente**
 
 ```
-@saas-distribuidora Edite o arquivo "packages/gestao-frontend/package.json" e mude a versão para "2.0.0"
+@chronokairo/claude-code-free-mcp Edite o arquivo "packages/gestao-frontend/package.json" e mude a versão para "2.0.0"
 ```
 
 ### 9. **Buscar por padrão**
 
 ```
-@saas-distribuidora Busque todos os arquivos .tsx no projeto
+@chronokairo/claude-code-free-mcp Busque todos os arquivos .tsx no projeto
 
-@saas-distribuidora Busque por "TODO" em todos os arquivos do projeto
+@chronokairo/claude-code-free-mcp Busque por "TODO" em todos os arquivos do projeto
 ```
 
 ### 10. **Programação assistida**
 
 ```
-@saas-distribuidora 
+@chronokairo/claude-code-free-mcp 
 1. Leia o arquivo ListaPedidos.tsx
 2. Encontre todos os componentes que usam usePedidosStore
 3. Sugira melhorias de performance
@@ -87,7 +87,7 @@ export function test() {
 ### Criar componente novo
 
 ```
-@saas-distribuidora 
+@chronokairo/claude-code-free-mcp 
 Crie um novo componente React em "packages/gestao-frontend/src/components/Dashboard.tsx" que:
 1. Importe React
 2. Importe MainLayout
@@ -98,7 +98,7 @@ Crie um novo componente React em "packages/gestao-frontend/src/components/Dashbo
 ### Refatorar código
 
 ```
-@saas-distribuidora
+@chronokairo/claude-code-free-mcp
 1. Leia o arquivo "packages/gestao-frontend/src/store/pedidosStore.ts"
 2. Analise o código
 3. Sugira refatorações para melhorar legibilidade
@@ -108,7 +108,7 @@ Crie um novo componente React em "packages/gestao-frontend/src/components/Dashbo
 ### Debug de erro
 
 ```
-@saas-distribuidora
+@chronokairo/claude-code-free-mcp
 1. Execute "pnpm build" no diretório "packages/gestao-frontend"
 2. Se houver erro, mostre-me qual é
 3. Ajude a corrigir o código
@@ -117,7 +117,7 @@ Crie um novo componente React em "packages/gestao-frontend/src/components/Dashbo
 ### Setup de novo pacote
 
 ```
-@saas-distribuidora
+@chronokairo/claude-code-free-mcp
 1. Liste os arquivos em "packages"
 2. Crie uma estrutura para um novo pacote "utils" com:
    - package.json
@@ -128,3 +128,4 @@ Crie um novo componente React em "packages/gestao-frontend/src/components/Dashbo
 ---
 
 **Dica:** Quanto mais detalhado você for nas instruções, melhores serão os resultados! 🚀
+

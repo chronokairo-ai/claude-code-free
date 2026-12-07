@@ -59,7 +59,7 @@ fi
 if command -v jq &> /dev/null; then
     # Usar jq para merge seguro
     if [ -f "$CLAUDE_CONFIG_FILE" ]; then
-        jq '.mcpServers."saas-distribuidora" = {
+        jq '.mcpServers."@chronokairo/claude-code-free-mcp" = {
             "command": "node",
             "args": ["'"$SERVER_PATH"'"],
             "disabled": false
@@ -69,7 +69,7 @@ if command -v jq &> /dev/null; then
         cat > "$CLAUDE_CONFIG_FILE" << EOF
 {
   "mcpServers": {
-    "saas-distribuidora": {
+    "@chronokairo/claude-code-free-mcp": {
       "command": "node",
       "args": ["$SERVER_PATH"],
       "disabled": false
@@ -83,7 +83,7 @@ else
     cat > "$CLAUDE_CONFIG_FILE" << EOF
 {
   "mcpServers": {
-    "saas-distribuidora": {
+    "@chronokairo/claude-code-free-mcp": {
       "command": "node",
       "args": ["$SERVER_PATH"],
       "disabled": false
@@ -103,12 +103,13 @@ echo ""
 echo "📋 Próximos passos:"
 echo "  1. Feche completamente o Claude Desktop"
 echo "  2. Reabra o Claude Desktop"
-echo "  3. O MCP 'saas-distribuidora' deve estar disponível"
+echo "  3. O MCP '@chronokairo/claude-code-free-mcp' deve estar disponível"
 
 echo ""
 echo "💡 Você pode testar no Claude com:"
-echo "  @saas-distribuidora Liste os arquivos do projeto"
-echo "  @saas-distribuidora Qual é a estrutura do projeto?"
+echo "  @chronokairo/claude-code-free-mcp Liste os arquivos do projeto"
+echo "  @chronokairo/claude-code-free-mcp Qual é a estrutura do projeto?"
 
 echo ""
 echo "📚 Para mais informações, leia mcp/README.md"
+
