@@ -741,7 +741,12 @@ async function main() {
   const transport = new StdioServerTransport();
   await server.connect(transport);
   console.error(`MCP server running (workspace: ${workspaceRoot})`);
+  // Mantém o processo vivo indefinidamente: servidor MCP stdio roda até o cliente desconectar
+  await new Promise(() => {});
 }
 
-main().catch(console.error);
+main().catch(err => {
+  console.error("Fatal error:", err);
+  process.exit(1);
+});
 
