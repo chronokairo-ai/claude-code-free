@@ -1,14 +1,14 @@
 {
-  "name": "kairos-commerce-mcp",
+  "name": "@chronokairo/claude-code-free-mcp",
   "version": "1.0.0",
   "private": true,
-  "description": "Projeto MCP unificado: extensao .mcpb para GitHub (kairos-ai-suite) + servidor MCP para SaaS Distribuidora (commerce-suite)",
+  "description": "Projeto MCP unificado: extensao .mcpb para GitHub + servidor MCP para SaaS Distribuidora",
   "type": "module",
   "main": "server.js",
   "scripts": {
     "start": "node server.js",
     "dev": "node --watch server.js",
-    "pack": "npx -y @anthropic-ai/mcpb@2.1.2 pack . github-projetos.mcpb",
+    "pack": "npx -y @anthropic-ai/mcpb@2.1.2 pack . claude-code-free.mcpb",
     "validate": "npx -y @anthropic-ai/mcpb@2.1.2 validate manifest.json"
   },
   "dependencies": {

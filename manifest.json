@@ -1,16 +1,16 @@
 {
   "manifest_version": "0.3",
-  "name": "github-projetos",
-  "display_name": "GitHub Projetos",
+  "name": "claude-code-free",
+  "display_name": "Claude Code Free MCP",
   "version": "1.0.0",
-  "description": "Leitura e edição de arquivos dos projetos em Documents\\GitHub, usando o Node interno do Claude Desktop.",
+  "description": "Extensao .mcpb unificada para GitHub e servidor MCP SaaS Distribuidora, usando o Node interno do Claude Desktop.",
   "author": {
-    "name": "Luan Nery",
-    "url": "https://github.com/lu4nn3ry"
+    "name": "Chronokairo Labs",
+    "url": "https://github.com/chronokairo-labs"
   },
   "repository": {
     "type": "git",
-    "url": "https://github.com/lu4nn3ry/claude-mcp-github"
+    "url": "https://github.com/chronokairo-labs/claude-code-free"
   },
   "server": {
     "type": "node",
