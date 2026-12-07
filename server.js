@@ -741,8 +741,27 @@ async function main() {
   const transport = new StdioServerTransport();
   await server.connect(transport);
   console.error(`MCP server running (workspace: ${workspaceRoot})`);
-  // Mantém o processo vivo indefinidamente: servidor MCP stdio roda até o cliente desconectar
-  await new Promise(() => {});
+  await new Promise((resolve, reject) => {
+    const keepAlive = setInterval(() => {}, 60_000);
+    const cleanup = () => {
+      clearInterval(keepAlive);
+      process.stdin.off("end", shutdown);
+      process.stdin.off("close", shutdown);
+      process.stdin.off("error", onError);
+    };
+    const shutdown = () => {
+      cleanup();
+      server.close().then(resolve, reject);
+    };
+    const onError = (error) => {
+      cleanup();
+      reject(error);
+    };
+
+    process.stdin.once("end", shutdown);
+    process.stdin.once("close", shutdown);
+    process.stdin.once("error", onError);
+  });
 }
 
 main().catch(err => {
