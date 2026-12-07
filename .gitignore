@@ -1,4 +1,5 @@
 node_modules/
+*.mcpb
 .env
 .env.local
 dist/
