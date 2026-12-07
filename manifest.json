@@ -3,7 +3,7 @@
   "name": "@chronokairo/claude-code-free-mcpb",
   "display_name": "Claude Code Free MCPB",
   "version": "1.0.0",
-  "description": "Extensao .mcpb unificada para GitHub e servidor MCP SaaS Distribuidora, usando o Node interno do Claude Desktop.",
+  "description": "Servidor MCP de agent coding unificado para ler, editar, criar, deletar e renomear arquivos em qualquer projeto selecionado pelo usuário. Funciona como servidor MCP tradicional e como extensão .mcpb, ambos usando o mesmo server.js.",
   "author": {
     "name": "Chronokairo Labs",
     "url": "https://github.com/chronokairo-labs"

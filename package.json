@@ -2,7 +2,7 @@
   "name": "@chronokairo-labs/claude-code-free-mcp",
   "version": "1.0.0",
   "private": true,
-  "description": "Projeto MCP unificado: extensao .mcpb para GitHub + servidor MCP para SaaS Distribuidora",
+  "description": "Servidor MCP de agent coding unificado para ler, editar, criar, deletar e renomear arquivos em qualquer projeto selecionado pelo usuário. Funciona como servidor MCP tradicional e como extensão .mcpb, ambos usando o mesmo server.js.",
   "type": "module",
   "main": "server.js",
   "scripts": {
