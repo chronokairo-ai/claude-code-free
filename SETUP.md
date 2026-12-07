@@ -72,7 +72,7 @@ Abra o arquivo `claude_desktop_config.json` com um editor de texto (VS Code, Not
 ```json
 {
   "mcpServers": {
-    "saas-distribuidora": {
+    "@chronokairo/claude-code-free-mcp": {
       "command": "node",
       "args": ["C:\\Users\\Jordan\\Documents\\GitHub\\saas_distribuidora\\mcp\\server.js"],
       "disabled": false
@@ -81,13 +81,13 @@ Abra o arquivo `claude_desktop_config.json` com um editor de texto (VS Code, Not
 }
 ```
 
-**Se o arquivo já tem conteúdo**, adicione apenas a seção `"saas-distribuidora"` dentro de `"mcpServers"`:
+**Se o arquivo já tem conteúdo**, adicione apenas a seção `"@chronokairo/claude-code-free-mcp"` dentro de `"mcpServers"`:
 
 ```json
 {
   "mcpServers": {
     "seu-outro-mcp": { ... },
-    "saas-distribuidora": {
+    "@chronokairo/claude-code-free-mcp": {
       "command": "node",
       "args": ["C:\\Users\\Jordan\\Documents\\GitHub\\saas_distribuidora\\mcp\\server.js"],
       "disabled": false
@@ -101,7 +101,7 @@ Abra o arquivo `claude_desktop_config.json` com um editor de texto (VS Code, Not
 1. Salve o arquivo (`Ctrl + S`)
 2. Feche Claude Desktop completamente
 3. Reabra Claude Desktop
-4. O MCP deve aparecer como "saas-distribuidora" disponível
+4. O MCP deve aparecer como "@chronokairo/claude-code-free-mcp" disponível
 
 ---
 
@@ -110,10 +110,10 @@ Abra o arquivo `claude_desktop_config.json` com um editor de texto (VS Code, Not
 ### No Claude Desktop:
 
 1. Abra uma nova conversa
-2. Digite: `@saas-distribuidora` e veja se a ferramenta aparece
+2. Digite: `@chronokairo/claude-code-free-mcp` e veja se a ferramenta aparece
 3. Tente um comando simples:
    ```
-   @saas-distribuidora Qual é a estrutura do projeto?
+   @chronokairo/claude-code-free-mcp Qual é a estrutura do projeto?
    ```
 
 Se o Claude responder com informações do projeto, ✅ está funcionando!
@@ -143,7 +143,7 @@ Adicione a mesma configuração JSON anterior, ajustando o caminho para macOS:
 ```json
 {
   "mcpServers": {
-    "saas-distribuidora": {
+    "@chronokairo/claude-code-free-mcp": {
       "command": "node",
       "args": ["/Users/seu_usuario/Documents/GitHub/saas_distribuidora/mcp/server.js"],
       "disabled": false
@@ -222,3 +222,4 @@ Depois de configurado, leia:
 **Dúvidas?** Verifique os logs do Claude Desktop para mais detalhes sobre erros.
 
 Sucesso! 🎉
+

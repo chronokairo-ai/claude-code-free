@@ -15,7 +15,7 @@ const REPO_ROOT = path.resolve(__dirname, "..");
 let workspaceRoot = REPO_ROOT;
 
 const server = new McpServer({
-  name: "saas-distribuidora",
+  name: "@chronokairo/claude-code-free-mcp",
   version: "1.0.0",
 });
 
@@ -744,3 +744,4 @@ async function main() {
 }
 
 main().catch(console.error);
+

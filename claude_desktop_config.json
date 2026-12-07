@@ -1,6 +1,6 @@
 {
   "mcpServers": {
-    "saas-distribuidora": {
+    "@chronokairo/claude-code-free-mcp": {
       "command": "node",
       "args": [
         "C:\\Users\\Jordan\\Documents\\GitHub\\saas_distribuidora\\mcp\\server.js"
@@ -10,3 +10,4 @@
     }
   }
 }
+

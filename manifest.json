@@ -1,7 +1,7 @@
 {
   "manifest_version": "0.3",
-  "name": "claude-code-free",
-  "display_name": "Claude Code Free MCP",
+  "name": "@chronokairo/claude-code-free-mcpb",
+  "display_name": "Claude Code Free MCPB",
   "version": "1.0.0",
   "description": "Extensao .mcpb unificada para GitHub e servidor MCP SaaS Distribuidora, usando o Node interno do Claude Desktop.",
   "author": {
@@ -41,3 +41,4 @@
   },
   "license": "UNLICENSED"
 }
+

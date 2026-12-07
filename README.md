@@ -3,20 +3,20 @@
 Projeto MCP unificado na raiz, reunindo:
 
 * **claude-mcp-github** — extensão `.mcpb` do Claude Desktop para ler e editar projetos (do kairos-ai-suite).
-* **saas-distribuidora-mcp** — servidor MCP que permite ao Claude Desktop acessar e programar no repositório da SaaS Distribuidora (do commerce-suite).
+* **claude-code-free-mcp** — servidor MCP que permite ao Claude Desktop acessar e programar no repositório da SaaS Distribuidora (do commerce-suite).
 
 ---
 
 ## Como o agent funciona
 
-O servidor expõe ferramentas MCP que o Claude Desktop chama por linguagem natural (via `@saas-distribuidora`).
+O servidor expõe ferramentas MCP que o Claude Desktop chama por linguagem natural (via `@chronokairo/claude-code-free-mcp`).
 
 ### 1. Selecionar o projeto do usuário (`set_workspace`)
 
 Antes de mexer em qualquer arquivo, defina o workspace do usuário:
 
 ```
-@saas-distribuidora Defina o workspace como "C:\Users\seu-usuario\Documents\GitHub\meu-projeto"
+@chronokairo/claude-code-free-mcp Defina o workspace como "C:\Users\seu-usuario\Documents\GitHub\meu-projeto"
 ```
 
 Todas as operações de arquivo e git passam a operar dentro deste diretório, protegidas contra path traversal (não sai da pasta selecionada).
@@ -124,7 +124,7 @@ Abra o arquivo `claude_desktop_config.json` e adicione:
 ```json
 {
   "mcpServers": {
-    "saas-distribuidora": {
+    "@chronokairo/claude-code-free-mcp": {
       "command": "node",
       "args": ["C:\\Users\\Jordan\\Documents\\GitHub\\saas_distribuidora\\mcp\\server.js"],
       "disabled": false
@@ -137,7 +137,7 @@ Abra o arquivo `claude_desktop_config.json` e adicione:
 ```json
 {
   "mcpServers": {
-    "saas-distribuidora": {
+    "@chronokairo/claude-code-free-mcp": {
       "command": "node",
       "args": ["/path/to/saas_distribuidora/mcp/server.js"],
       "disabled": false
@@ -148,24 +148,24 @@ Abra o arquivo `claude_desktop_config.json` e adicione:
 
 ### 4. Reiniciar Claude Desktop
 
-Feche e reabra o Claude Desktop. O MCP estará disponível e você poderá usar os comandos com `@saas-distribuidora` ou simplesmente mencionando ferramentas do repositório.
+Feche e reabra o Claude Desktop. O MCP estará disponível e você poderá usar os comandos com `@chronokairo/claude-code-free-mcp` ou simplesmente mencionando ferramentas do repositório.
 
 ## Uso no Claude Desktop
 
 Depois de configurado, você pode usar comandos como:
 
 ```
-@saas-distribuidora Leia o arquivo packages/gestao-frontend/package.json
+@chronokairo/claude-code-free-mcp Leia o arquivo packages/gestao-frontend/package.json
 
-@saas-distribuidora Liste todos os arquivos TypeScript do projeto
+@chronokairo/claude-code-free-mcp Liste todos os arquivos TypeScript do projeto
 
-@saas-distribuidora Execute "pnpm build" no diretório gestao-frontend
+@chronokairo/claude-code-free-mcp Execute "pnpm build" no diretório gestao-frontend
 
-@saas-distribuidora Busque todos os arquivos que contêm "usePedidosStore"
+@chronokairo/claude-code-free-mcp Busque todos os arquivos que contêm "usePedidosStore"
 
-@saas-distribuidora Qual é a estrutura do projeto?
+@chronokairo/claude-code-free-mcp Qual é a estrutura do projeto?
 
-@saas-distribuidora Qual é o status do git?
+@chronokairo/claude-code-free-mcp Qual é o status do git?
 ```
 
 ## Desenvolvimento
@@ -180,7 +180,7 @@ npm run dev
 
 ```
 .
-├── server.js          # Servidor MCP principal (saas-distribuidora)
+├── server.js          # Servidor MCP principal (@chronokairo/claude-code-free-mcp)
 ├── package.json       # Dependências
 ├── manifest.json      # Manifesto da extensão .mcpb (github-mcp)
 ├── claude_desktop_config.json  # Exemplo de configuração do Claude Desktop
@@ -226,3 +226,4 @@ Você pode estender o MCP adicionando mais ferramentas:
 ---
 
 Agora o Claude Desktop pode programar no seu repositório! 🚀
+

@@ -40,14 +40,14 @@ mcp/
 
 ### 1️⃣ No Claude Desktop
 ```
-@saas-distribuidora Leia o arquivo App.tsx
+@chronokairo/claude-code-free-mcp Leia o arquivo App.tsx
 ```
 
 ### 2️⃣ O servidor responde com o conteúdo do arquivo
 
 ### 3️⃣ Você pode continuar conversando e pedindo mais coisas
 ```
-@saas-distribuidora Refatore esse código e crie um hook custom
+@chronokairo/claude-code-free-mcp Refatore esse código e crie um hook custom
 ```
 
 ---
@@ -91,7 +91,7 @@ O servidor implementa proteção contra:
 ```
 Você no Claude
      ↓
-@saas-distribuidora [comando]
+@chronokairo/claude-code-free-mcp [comando]
      ↓
 Servidor MCP recebe comando
      ↓
@@ -130,3 +130,4 @@ Você pode estender o MCP adicionando novas ferramentas em `server.js`:
 ---
 
 **Próximo passo:** Execute `setup.ps1` (Windows) ou `setup.sh` (macOS/Linux) 🚀
+
