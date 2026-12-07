@@ -35,11 +35,11 @@
 ### 6. **Executar comandos**
 
 ```
-@chronokairo/claude-code-free-mcp Execute "pnpm build" no projeto
+@chronokairo/claude-code-free-mcp Execute "npm install" no workspace selecionado
 
-@chronokairo/claude-code-free-mcp Execute "git log --oneline -5" para ver últimos commits
+@chronokairo/claude-code-free-mcp Execute "Remove-Item -Recurse -Force node_modules; npm install" no PowerShell
 
-@chronokairo/claude-code-free-mcp Execute "pnpm list" para ver dependências
+@chronokairo/claude-code-free-mcp Inicie "npm run dev" em segundo plano com background=true
 ```
 
 ### 7. **Criar novo arquivo**

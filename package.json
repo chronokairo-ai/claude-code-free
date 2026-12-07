@@ -1,6 +1,6 @@
 {
   "name": "@chronokairo-labs/claude-code-free-mcp",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "private": true,
   "description": "Servidor MCP de agent coding unificado para ler, editar, criar, deletar e renomear arquivos em qualquer projeto selecionado pelo usuário. Funciona como servidor MCP tradicional e como extensão .mcpb, ambos usando o mesmo server.js.",
   "type": "module",
@@ -8,16 +8,18 @@
   "scripts": {
     "start": "node server.js",
     "dev": "node --watch server.js",
+    "check": "node --check server.js",
+    "test": "node .smoke-test.mjs",
     "pack": "npx -y @anthropic-ai/mcpb@2.1.2 pack . claude-code-free.mcpb",
-    "validate": "npx -y @anthropic-ai/mcpb@2.1.2 validate manifest.json"
+    "validate": "npx -y @anthropic-ai/mcpb@2.1.2 validate manifest.json",
+    "build": "npm run check && npm run validate && npm run pack"
   },
   "dependencies": {
     "@modelcontextprotocol/sdk": "^1.0.0",
-    "@modelcontextprotocol/server-filesystem": "2026.8.31"
+    "zod": "^3.25.0"
   },
   "license": "MIT",
   "engines": {
     "node": ">=18.0.0"
   }
 }
-

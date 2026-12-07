@@ -40,7 +40,7 @@ Dois modos de instalação:
 | **Servidor MCP tradicional** | Processo do sistema via `claude_desktop_config.json` | Node.js no PATH |
 | **Extensão `.mcpb`** | Node interno do Claude Desktop | Nenhum (instala via Settings → Extensions) |
 
-Ambos usam o mesmo `server.js`, então expõem exatamente as mesmas ferramentas.
+Ambos usam o mesmo `server.js`, então expõem exatamente as mesmas ferramentas. **Plataformas suportadas: Windows, macOS e Linux** (PowerShell no Windows; `$SHELL` ou `/bin/sh` nas demais).
 
 ## Funcionalidades
 
@@ -49,17 +49,19 @@ Ambos usam o mesmo `server.js`, então expõem exatamente as mesmas ferramentas.
 - `get_workspace` — retorna o workspace atualmente selecionado
 
 ### Operações de arquivo
-- `read_file` — lê conteúdo de um arquivo
+- `read_file` — lê conteúdo de um arquivo (com `offset`/`limit` de linhas para arquivos grandes)
 - `write_file` — cria ou sobrescreve um arquivo
 - `create_file` — cria um novo arquivo (falha se já existir)
 - `delete_file` — deleta um arquivo ou diretório
 - `rename_file` — renomeia ou move um arquivo/diretório
+- `edit_file` — edita um trecho exato; falha se o trecho não for único (ou use `replaceAll`)
 - `replace_in_file` — substitui todas as ocorrências de um texto
 - `list_files` — lista pastas e arquivos
-- `search_files` — busca por nome ou conteúdo
+- `search_files` — busca por nome ou conteúdo (conteúdo retorna `arquivo:linha: texto`; aceita `literal` e `maxResults`)
+- `glob_files` — busca arquivos por padrão glob (ex.: `src/**/*.ts`)
 
 ### Comandos e projeto
-- `execute_command` — executa comandos permitidos (node, npm, pnpm, git)
+- `execute_command` — executa comandos livres no shell do sistema, a partir do workspace selecionado
 - `get_project_structure` — retorna a estrutura do projeto
 - `get_workspace` — retorna o caminho do workspace
 
@@ -68,12 +70,17 @@ Ambos usam o mesmo `server.js`, então expõem exatamente as mesmas ferramentas.
 - `git_commit` — faz commit
 - `git_push` — push para remote
 - `git_pull` — pull do remote
-- `git_branch` — lista/cria branches
-- `git_checkout` — muda de branch
+- `git_branch` — lista, cria, apaga ou troca de branch (`checkout`)
+- `git_diff` — diferenças do working tree ou do stage (`staged`, `full`)
+- `git_add` — adiciona ao stage (`all` para tudo)
 - `git_log` — histórico de commits
 - `git_stash` — gerencia stash
 
 ## Instalação
+
+### Download do release (Windows, macOS e Linux)
+
+Baixe o `.mcpb` mais recente em [Releases](https://github.com/chronokairo-labs/claude-code-free/releases) e instale em **Settings → Extensions → Install Extension**. O mesmo arquivo funciona em Windows, macOS e Linux, pois empacota o servidor e suas dependências JavaScript e usa o Node interno do Claude Desktop.
 
 ### Servidor MCP tradicional
 
@@ -156,29 +163,35 @@ Em seguida, opere em qualquer arquivo do projeto:
 |-----------|-----------|
 | `set_workspace` | Seleciona o projeto do usuário (caminho da pasta) |
 | `get_workspace` | Retorna o workspace atualmente selecionado |
-| `read_file` | Lê conteúdo de um arquivo |
+| `read_file` | Lê um arquivo (aceita `offset`/`limit` de linhas) |
 | `write_file` | Cria ou sobrescreve um arquivo |
 | `create_file` | Cria um novo arquivo (falha se já existir) |
 | `delete_file` | Deleta um arquivo ou diretório |
 | `rename_file` | Renomeia ou move um arquivo/diretório |
+| `edit_file` | Edita um trecho exato (falha se não for único) |
 | `replace_in_file` | Substitui todas as ocorrências de um texto em um arquivo |
 | `list_files` | Lista pastas e arquivos |
-| `search_files` | Busca por nome ou conteúdo |
-| `execute_command` | Executa comandos permitidos (allowlist) |
+| `search_files` | Busca por nome ou conteúdo (retorna arquivo:linha) |
+| `glob_files` | Busca arquivos por padrão glob |
+| `execute_command` | Executa qualquer comando no shell do sistema |
 | `get_project_structure` | Retorna a estrutura do projeto |
 | `get_git_status` | Status do repositório git |
 | `git_commit` | Faz commit das alterações |
 | `git_push` | Push para o remote |
 | `git_pull` | Pull do remote |
-| `git_branch` | Lista ou cria branches |
-| `git_checkout` | Muda de branch |
+| `git_branch` | Lista, cria, apaga ou troca de branch |
+| `git_diff` | Diferenças do working tree ou do stage |
+| `git_add` | Adiciona arquivos ao stage |
 | `git_log` | Histórico de commits |
 | `git_stash` | Gerencia git stash |
 
 ## Segurança
 
-- **Path traversal:** todas as operações de arquivo resolvem caminhos dentro do `workspaceRoot` selecionado. Caminhos com `..` ou absolutos são rejeitados.
-- **Allowlist de comandos:** apenas comandos explicitamente permitidos (node, npm, pnpm, git com argumentos seguros) podem ser executados via `execute_command`.
+- **Path traversal e symlinks:** todas as operações de arquivo resolvem caminhos dentro do `workspaceRoot` selecionado. Caminhos com `..` ou absolutos são rejeitados, e links simbólicos (ou junctions) que apontam para fora do workspace também são bloqueados via `realpath`.
+- **Proteções de remoção:** `delete_file` recusa apagar a raiz do workspace e o diretório `.git`.
+- **Busca limitada:** `search_files` ignora binários, arquivos grandes e linhas muito longas, limita resultados e rejeita regex com quantificadores aninhados (risco de ReDoS). Use `literal: true` para texto puro.
+- **Erros estruturados:** falhas nas ferramentas retornam `isError` com a mensagem real, em vez de exceções cruas.
+- **Execução de comandos:** `execute_command` usa PowerShell no Windows e o shell do sistema em outras plataformas. O diretório de trabalho é o workspace selecionado; comandos podem acessar qualquer caminho permitido ao usuário. Comandos longos podem usar `background: true` (retorna o PID, sem capturar saída) ou aumentar `timeoutMs` (padrão de 5 minutos, máximo de 10 minutos).
 - **Git sem interpolação:** operações git usam arrays de argumentos, sem concatenação de strings, evitando injeção de shell.
 
 ## Estrutura do projeto
@@ -197,6 +210,8 @@ Em seguida, opere em qualquer arquivo do projeto:
 ├── setup.ps1                    # Script de setup (PowerShell / Windows)
 ├── setup.sh                     # Script de setup (Bash / Linux/macOS)
 ├── 0001-endurecimento-seguranca-github-mcp.md  # ADR de segurança
+├── .github/workflows/release.yml               # CI (Windows + Linux) e release do .mcpb
+├── .smoke-test.mjs                             # Testes de fumaça do servidor
 └── .mcpbignore                  # Arquivos ignorados ao empacotar .mcpb
 ```
 
@@ -212,6 +227,12 @@ npm run dev
 # Validar manifesto .mcpb
 npm run validate
 
+# Rodar os testes de fumaça
+npm test
+
+# Checar sintaxe, validar o manifesto e gerar o pacote de uma vez
+npm run build
+
 # Gerar pacote .mcpb
 npm run pack
 
@@ -224,9 +245,9 @@ npm start
 | Problema | Solução |
 |----------|---------|
 | MCP não aparece no Claude Desktop | Verifique que o Node.js está no PATH e o caminho em `claude_desktop_config.json` está correto. Reinicie o Claude Desktop. |
-| Servidor desconecta após initialize | Verifique se você está usando a versão mais recente do `server.js` (commit `d4b831c` ou superior). Repackeie o `.mcpb` com `npm run pack`. |
+| Servidor desconecta após initialize | Verifique se você está usando a versão mais recente do `server.js` (1.1.0 ou superior). Repackeie o `.mcpb` com `npm run pack`. |
 | Erro de path traversal | Não use `../` ou caminhos absolutos nas operações de arquivo. Use caminhos relativos ao workspace. |
-| Comando não permitido | Apenas comandos da allowlist são aceitos (node, npm, pnpm, git). |
+| Comando excedeu o tempo limite | Aumente `timeoutMs` ou use `background: true` para um processo de longa duração. |
 
 ## Licença
 

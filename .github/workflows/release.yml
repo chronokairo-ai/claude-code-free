@@ -1,0 +1,64 @@
+name: CI & Release
+
+on:
+  push:
+    branches: [main]
+    tags: ["v*"]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  test:
+    name: Test (${{ matrix.os }})
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+      - run: npm ci
+      - run: npm run check
+      - run: npm test
+
+  release:
+    name: Build & Release
+    if: startsWith(github.ref, 'refs/tags/v')
+    needs: test
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+      - run: npm ci
+      - run: npm run build
+      - name: Read version
+        id: version
+        run: echo "value=$(node -p "require('./manifest.json').version")" >> "$GITHUB_OUTPUT"
+      - name: Rename artifact
+        run: cp claude-code-free.mcpb "claude-code-free-${{ steps.version.outputs.value }}.mcpb"
+      - name: Upload build artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: claude-code-free-mcpb-${{ steps.version.outputs.value }}
+          path: claude-code-free-${{ steps.version.outputs.value }}.mcpb
+      - name: Publish GitHub release
+        uses: softprops/action-gh-release@v2
+        with:
+          files: claude-code-free-${{ steps.version.outputs.value }}.mcpb
+          generate_release_notes: true
+          draft: false
+          prerelease: false

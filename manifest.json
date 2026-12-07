@@ -2,7 +2,7 @@
   "manifest_version": "0.3",
   "name": "@chronokairo/claude-code-free-mcpb",
   "display_name": "Claude Code Free MCPB",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "description": "Servidor MCP de agent coding unificado para ler, editar, criar, deletar e renomear arquivos em qualquer projeto selecionado pelo usuário. Funciona como servidor MCP tradicional e como extensão .mcpb, ambos usando o mesmo server.js.",
   "author": {
     "name": "Chronokairo Labs",
@@ -22,12 +22,36 @@
       ]
     }
   },
+  "tools": [
+    { "name": "set_workspace", "description": "Seleciona o projeto do usuário como workspace" },
+    { "name": "get_workspace", "description": "Retorna o workspace atualmente selecionado" },
+    { "name": "read_file", "description": "Lê um arquivo (com offset/limit de linhas)" },
+    { "name": "write_file", "description": "Cria ou sobrescreve um arquivo" },
+    { "name": "create_file", "description": "Cria um novo arquivo (falha se já existir)" },
+    { "name": "edit_file", "description": "Edita um arquivo substituindo um trecho único" },
+    { "name": "replace_in_file", "description": "Substitui todas as ocorrências de um texto em um arquivo" },
+    { "name": "delete_file", "description": "Apaga um arquivo ou diretório" },
+    { "name": "rename_file", "description": "Renomeia ou move um arquivo/diretório" },
+    { "name": "list_files", "description": "Lista pastas e arquivos" },
+    { "name": "search_files", "description": "Busca por nome ou conteúdo (arquivo:linha)" },
+    { "name": "glob_files", "description": "Busca arquivos por padrão glob" },
+    { "name": "execute_command", "description": "Executa comandos no shell do sistema" },
+    { "name": "get_project_structure", "description": "Retorna a estrutura do projeto" },
+    { "name": "get_git_status", "description": "Status do repositório git" },
+    { "name": "git_log", "description": "Histórico de commits" },
+    { "name": "git_diff", "description": "Diferenças do working tree ou do stage" },
+    { "name": "git_add", "description": "Adiciona arquivos ao stage" },
+    { "name": "git_commit", "description": "Cria um commit" },
+    { "name": "git_push", "description": "Push para o remote" },
+    { "name": "git_pull", "description": "Pull do remote" },
+    { "name": "git_branch", "description": "Lista, cria, apaga ou troca de branch" },
+    { "name": "git_stash", "description": "Gerencia o git stash" }
+  ],
   "compatibility": {
-    "platforms": ["win32"],
+    "platforms": ["win32", "darwin", "linux"],
     "runtimes": {
       "node": ">=18.0.0"
     }
   },
   "license": "MIT"
 }
-
