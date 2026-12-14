@@ -10,17 +10,19 @@ No Claude Desktop, comece suas mensagens com `@chronokairo/claude-code-free-mcp`
 |-----------|-----------|---------|
 | `set_workspace` | Seleciona o projeto do usuário | "Defina o workspace como C:\Users\João\Documents\GitHub\meu-projeto" |
 | `get_workspace` | Retorna o workspace atual | "Qual é o workspace selecionado?" |
-| `read_file` | Lê conteúdo de um arquivo | "Leia packages/gestao-frontend/package.json" |
+| `read_file` | Lê um arquivo (aceita `offset`/`limit` de linhas) | "Leia packages/gestao-frontend/package.json" |
 | `write_file` | Cria ou sobrescreve um arquivo | "Crie um arquivo em src/test.ts com conteúdo..." |
 | `create_file` | Cria um novo arquivo (falha se existir) | "Crie o arquivo src/utils/helpers.ts" |
 | `delete_file` | Deleta um arquivo ou diretório | "Delete o arquivo temp/teste.txt" |
 | `rename_file` | Renomeia ou move um arquivo/diretório | "Renomeie old.ts para new.ts" |
+| `edit_file` | Edita um trecho único de um arquivo (falha se houver mais de uma ocorrência) | "Troque 'foo' por 'bar' na função init de src/index.ts" |
 | `replace_in_file` | Substitui texto em um arquivo | "Substitua 'foo' por 'bar' em src/index.ts" |
 | `list_files` | Lista arquivos de um diretório | "Liste arquivos em packages/" |
-| `execute_command` | Executa um comando no repositório | "Execute pnpm build" |
+| `execute_command` | Executa um comando livre no shell, a partir do workspace | "Execute npm install" |
 | `get_project_structure` | Mostra estrutura do projeto | "Qual é a estrutura do projeto?" |
 | `get_git_status` | Mostra status do git | "Qual é o status do git?" |
-| `search_files` | Busca em nomes ou conteúdo | "Busque 'usePedidosStore' em todos os arquivos" |
+| `glob_files` | Busca arquivos por padrão glob | "Encontre src/**/*.tsx" |
+| `search_files` | Busca em nomes ou conteúdo (retorna arquivo:linha) | "Busque 'usePedidosStore' em todos os arquivos" |
 | Todas as tools git | status, log, diff, add, commit, push, pull, branch, stash | "Faça commit e push das mudanças" |
 
 ## Como usar
@@ -61,10 +63,12 @@ export function helper() { ... }
 
 ### Execução de Comandos
 
+`execute_command` aceita comandos completos do shell. No Windows usa PowerShell; no Linux e no macOS usa o `$SHELL` (ou `/bin/sh`). O comando inicia no workspace selecionado. `timeoutMs` controla o limite em primeiro plano (padrão 300000, máximo 600000); use `background: true` para processos longos (retorna o PID, sem capturar saída).
+
 ```
-@chronokairo/claude-code-free-mcp Execute pnpm build em gestao-frontend
-@chronokairo/claude-code-free-mcp Execute git log --oneline -5
-@chronokairo/claude-code-free-mcp Execute pnpm list para ver dependências
+@chronokairo/claude-code-free-mcp Execute npm install
+@chronokairo/claude-code-free-mcp Execute Remove-Item -Recurse -Force node_modules; npm install
+@chronokairo/claude-code-free-mcp Execute npm run dev em segundo plano (background: true)
 ```
 
 ### Busca Avançada

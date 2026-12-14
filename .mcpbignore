@@ -1,3 +1,17 @@
 .git/
+.gitignore
+.env
+.env.local
 *.mcpb
+*.log
 README.md
+COMMANDS.md
+EXAMPLES.md
+STRUCTURE.md
+SETUP.md
+0001-endurecimento-seguranca-github-mcp.md
+claude_desktop_config.json
+setup.ps1
+setup.sh
+.smoke-test.mjs
+.github/
